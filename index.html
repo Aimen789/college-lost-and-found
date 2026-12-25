@@ -1,137 +1,340 @@
-<!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><title>College Lost &amp; Found</title>
-<meta name="claude:search" content="Бюро находок колледжа (lost and found): студенты публикуют объявления о потерянных и найденных вещах с фото, ищут по категориям и связываются друг с другом. Белый интерфейс с тёмно-синими акцентами и карточками в виде бирок.">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;600;800&display=swap" rel="stylesheet">
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Бюро находок колледжа</title>
 <style>
-:root{color-scheme:light;--ink:#0d2150;--blue:#2563d9;--sky:#e6f1ff;--line:#d5e2f5;--bg:#fff;--mute:#55678c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Golos Text',system-ui,sans-serif}
-header,main{max-width:1040px;margin:auto;padding:14px 16px}
-header b{font-size:20px;font-weight:800}
-nav{display:flex;gap:6px;overflow-x:auto;padding:10px 0 2px}
-nav a{white-space:nowrap;padding:7px 12px;border-radius:8px;text-decoration:none;color:var(--ink)}
-nav a.on{background:var(--ink);color:#fff}
-h1{font-size:clamp(30px,7vw,52px);line-height:1.08;font-weight:800;margin:20px 0 12px;max-width:17ch}
-h2{margin:12px 0}p{max-width:65ch}
-.btn{display:inline-block;border:1px solid var(--blue);background:var(--blue);color:#fff;border-radius:8px;padding:10px 16px;font:600 15px inherit;font-family:inherit;text-decoration:none;cursor:pointer}
-.alt{background:#fff;color:var(--blue)}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);background:var(--ink);color:#fff;border-radius:14px;margin:24px 0;padding:16px;text-align:center}
-.stats b{display:block;font-size:30px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin-top:16px}
-.card{position:relative;display:block;text-decoration:none;color:inherit;border:1.5px solid var(--line);border-radius:28px 12px 12px 12px;overflow:hidden}
-.card:hover{border-color:var(--blue)}
-.card::before{content:"";position:absolute;top:12px;left:12px;width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--ink);z-index:1}
-.pic{height:150px;background:var(--sky);display:flex;align-items:center;justify-content:center;font-size:56px}
-.pic img{width:100%;height:100%;object-fit:cover}
-.card div.t{padding:12px}.card h3{margin:6px 0;font-size:17px}
-small{color:var(--mute)}
-.tag{display:inline-block;border-radius:6px;padding:1px 8px;font-size:13px;font-weight:600;background:var(--sky);color:var(--blue)}
-.tag.lost{background:var(--ink);color:#fff}.tag.done{background:#dcf5e6;color:#12683a}
-input,select,textarea{width:100%;padding:11px;border:1.5px solid var(--line);border-radius:8px;font:inherit;color:var(--ink);background:#fff}
-label{display:block;font-weight:600;margin-top:12px}
-form{max-width:560px}.err{color:#b3261e;font-weight:600}
-.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
-.detail img{max-width:100%;max-height:420px;border-radius:12px}
-.box{background:var(--sky);border-radius:12px;padding:14px;margin:14px 0;overflow-wrap:anywhere}
-#msg{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:420px;margin:auto;background:var(--ink);color:#fff;border-radius:10px;padding:12px;display:none;z-index:5}
-:focus-visible{outline:3px solid #7db4ff}
-</style></head><body>
-<header><b>College Lost &amp; Found</b><nav id="nav"></nav></header>
-<main id="app">Загружаем объявления…</main><div id="msg" role="status"></div>
+  *{box-sizing:border-box}
+  :root{--c:#0f9d76;--c2:#14b8a6;--soft:#e3f7f0}
+  body.lost{--c:#e8590c;--c2:#f59f00;--soft:#fff0e6}
+  body{font-family:system-ui,-apple-system,sans-serif;margin:0;background:#f6f7fb;color:#172033}
+  header{background:linear-gradient(135deg,var(--c),var(--c2));color:#fff;padding:28px 16px 56px;text-align:center}
+  h1{font-size:26px;margin:0 0 6px}
+  header p{margin:0;opacity:.95}
+  main{max-width:560px;margin:-34px auto 0;padding:0 14px 30px}
+  .tabs{display:flex;gap:6px;background:#fff;padding:6px;border-radius:18px;box-shadow:0 8px 24px #17203322}
+  .tabs button{flex:1;margin:0;background:transparent;color:#667085;font-size:17px}
+  .tabs button.on{background:var(--c);color:#fff}
+  .box{background:#fff;border-radius:18px;padding:16px;margin-top:14px;box-shadow:0 4px 16px #17203312}
+  input,select,button{width:100%;font:inherit;padding:12px 14px;border-radius:12px;margin-top:9px}
+  input,select{border:1.5px solid #e4e7ec;background:#fafbfc;color:#172033}
+  input:focus,select:focus{outline:2px solid var(--c);border-color:transparent}
+  button{border:0;background:var(--c);color:#fff;font-weight:700;cursor:pointer}
+  button.second{background:var(--soft);color:var(--c)}
+  button:disabled{opacity:.5}
+  summary{font-weight:700;cursor:pointer;color:var(--c);font-size:17px}
+  .chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px}
+  .chips button{width:auto;flex:none;margin:0;padding:8px 14px;border-radius:99px;background:#fff;color:#475467;border:1.5px solid #e4e7ec;font-weight:600}
+  .chips button.on{background:var(--c);border-color:var(--c);color:#fff}
+  .item{overflow:hidden;padding:0}
+  .item img,.ph{display:block;width:100%;height:220px;object-fit:cover}
+  .ph{height:110px;background:var(--soft);font-size:52px;text-align:center;line-height:110px}
+  .body{padding:14px 16px 16px}
+  .badge{display:inline-block;background:var(--soft);color:var(--c);border-radius:99px;padding:3px 10px;font-size:13px;font-weight:700}
+  .item h3{margin:8px 0 6px;font-size:19px}
+  .muted{color:#667085;font-size:14px}
+  .empty{text-align:center;color:#667085;padding:28px 0}
+  .empty:empty{display:none}
+  #msg{font-weight:700;background:var(--soft);color:var(--c);border-radius:14px;padding:14px;margin:14px 0 0}
+  #msg:empty{display:none}
+  #qr{display:flex;justify-content:center;padding-top:12px}
+  .stats{display:flex;gap:8px;margin-top:14px}
+  .stats div{flex:1;background:#fff;border-radius:16px;padding:12px;text-align:center;color:#667085;font-size:13px;box-shadow:0 4px 16px #17203312}
+  .stats b{display:block;font-size:26px;color:var(--c)}
+  .match{margin-top:10px;background:var(--soft);border-radius:12px;padding:10px}
+  .match summary{font-size:14px}
+  .item{transition:transform .2s}
+  .item:hover{transform:translateY(-3px)}
+  @media (prefers-color-scheme:dark){
+    body{background:#0f1420;color:#e8ecf4}
+    :root body{--soft:#1d2b3a}
+    .box,.tabs,.stats div,.chips button{background:#182032}
+    input,select{background:#101726;color:#e8ecf4;border-color:#2b364d}
+    .chips button{color:#c3cbdb;border-color:#2b364d}
+    .chips button.on{background:var(--c);color:#fff}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>🔎 Бюро находок</h1>
+  <p id="sub"></p>
+</header>
+<main>
+  <nav class="tabs">
+    <button type="button" id="tabFound">🙌 Я нашёл</button>
+    <button type="button" id="tabLost">😢 Я потерял</button>
+  </nav>
+  <p id="local" class="box muted" hidden>⚠️ Демо-режим: записи видны только на этом устройстве.</p>
+  <div class="stats">
+    <div><b id="nFound">0</b>находок</div>
+    <div><b id="nLost">0</b>пропаж</div>
+    <div><b id="nBack">0</b>закрыто</div>
+  </div>
+  <p id="msg"></p>
+
+  <details class="box" id="formBox">
+    <summary id="formTitle"></summary>
+    <form id="form">
+      <select id="category" required></select>
+      <input id="title" maxlength="60" required>
+      <input id="place" maxlength="60" required>
+      <input id="contact" maxlength="80" required>
+      <label class="muted">Фото (по желанию)<input id="photo" type="file" accept="image/*"></label>
+      <button id="send">Опубликовать</button>
+    </form>
+  </details>
+
+  <div class="box">
+    <b id="listTitle"></b>
+    <input id="search" placeholder="🔍 Поиск по названию или месту">
+    <div class="chips" id="chips"></div>
+  </div>
+  <p class="empty" id="state">Загрузка...</p>
+  <div id="list"></div>
+
+  <details class="box" id="qrBox">
+    <summary>📱 QR-код сайта</summary>
+    <div id="qr"></div>
+    <p class="muted">Распечатайте и повесьте у входа.</p>
+  </details>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
-const CATS={docs:['Документы','🪪'],phone:['Телефоны','📱'],clothes:['Одежда','🧥'],keys:['Ключи','🔑'],bags:['Сумки','🎒'],other:['Другое','📦']};
-const $=s=>document.querySelector(s),app=$('#app');
-const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-let db,assets,me=null,admin=false,posts=[],loaded=false,F={q:'',type:'',cat:'',st:'active'};
-let timer;function toast(t){const m=$('#msg');m.textContent=t;m.style.display='block';clearTimeout(timer);timer=setTimeout(()=>m.style.display='none',5000)}
-const route=()=>location.hash.slice(1)||'home';
-const find=k=>posts.find(p=>p.key===k);
-const cat=p=>CATS[p.cat]||CATS.other;
-const pic=p=>/^[\w-]+$/.test(p.photo||'')?`<img src="/_blob/${p.photo}" alt="${esc(p.title)}">`:'';
-const tags=p=>`<span class="tag ${p.type==='lost'?'lost':''}">${p.type==='lost'?'Потеряно':'Найдено'}</span> ${p.returned?'<span class="tag done">Возвращено</span>':''} ${p.hidden?'<span class="tag">Скрыто</span>':''}`;
-const card=p=>`<a class="card" href="#item-${esc(p.key)}"><div class="pic">${pic(p)||cat(p)[1]}</div><div class="t">${tags(p)}<h3>${esc(p.title)}</h3><small>${esc(cat(p)[0])}<br>${esc(p.place)}, ${esc(p.date)}</small></div></a>`;
-const grid=(a,empty)=>a.length?`<div class="grid">${a.map(card).join('')}</div>`:`<p>${empty}</p>`;
-const visible=()=>posts.filter(p=>!p.hidden);
+// БАЗА ДАННЫХ: вставьте сюда настройки из Firebase (инструкция в чате).
+// Пока здесь null, записи сохраняются только на этом устройстве.
+const FIREBASE_CONFIG = null;
 
-function results(){const q=F.q.trim().toLowerCase();
-$('#res').innerHTML=grid(visible().filter(p=>(!F.type||p.type===F.type)&&(!F.cat||p.cat===F.cat)&&(!F.st||(F.st==='done')===!!p.returned)&&(p.title+' '+p.desc+' '+p.place).toLowerCase().includes(q)),'Ничего не найдено. Измените фильтры или опубликуйте своё объявление.')}
-const opts=(o,v)=>o.map(([k,t])=>`<option value="${k}" ${k===v?'selected':''}>${t}</option>`).join('');
-const catOpts=Object.entries(CATS).map(([k,v])=>[k,v[0]]);
+const KEY = 'lostfound-items';
+let memory = [];
+function readLocal() {
+  try { return JSON.parse(localStorage.getItem(KEY)) || memory; } catch (e) { return memory; }
+}
+function writeLocal(list) {
+  memory = list;
+  try { localStorage.setItem(KEY, JSON.stringify(list)); }
+  catch (e) { throw new Error('Не хватает места в браузере, попробуйте без фото'); }
+}
 
-function form(type,p){
-if(!me){app.innerHTML='<h2>Нужен вход</h2><p>Чтобы публиковать объявления, войдите в аккаунт Claude и откройте эту страницу снова.</p>';return}
-p=p||{};const today=new Date().toLocaleDateString('sv');
-app.innerHTML=`<h2>${p.key?'Изменить объявление':type==='lost'?'Я потерял вещь':'Я нашёл вещь'}</h2><form id="f" novalidate>
-<label for="title">Что за вещь</label><input id="title" maxlength="80" value="${esc(p.title)}">
-<label for="cat">Категория</label><select id="cat"><option value="">Выберите</option>${opts(catOpts,p.cat)}</select>
-<label for="place">${type==='lost'?'Где потеряли':'Где нашли'}</label><input id="place" maxlength="100" value="${esc(p.place)}">
-<label for="date">Когда</label><input id="date" type="date" max="${today}" value="${esc(p.date||today)}">
-<label for="desc">Приметы</label><textarea id="desc" rows="4" maxlength="600">${esc(p.desc)}</textarea>
-${type==='found'?'<small>Не указывайте все приметы и номера документов: по скрытой детали вы проверите владельца.</small>':''}
-<label for="name">Ваше имя</label><input id="name" maxlength="50" value="${esc(p.name)}">
-<label for="contact">Телефон, email или Telegram</label><input id="contact" maxlength="80" value="${esc(p.contact)}">
-<small>Контакт увидят все, кому открыт сайт.</small>
-${assets?'<label for="photo">Фото (необязательно)</label><input id="photo" type="file" accept="image/*">':'<p><small>Загрузка фото для вашего уровня доступа недоступна.</small></p>'}
-<p class="err" id="err" role="alert"></p><button class="btn">${p.key?'Сохранить':'Опубликовать'}</button></form>`;
-$('#f').onsubmit=e=>{e.preventDefault();submit(type,p)}}
+let cloud = null;
+async function connect() {
+  if (!cloud) cloud = (async () => {
+    const base = 'https://www.gstatic.com/firebasejs/10.12.2/';
+    const app = await import(base + 'firebase-app.js');
+    const fs = await import(base + 'firebase-firestore.js');
+    return { fs, db: fs.getFirestore(app.initializeApp(FIREBASE_CONFIG)) };
+  })();
+  return cloud;
+}
 
-async function shrink(file){const img=await createImageBitmap(file),k=Math.min(1,1000/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',.8))}
+async function hash(text) {
+  const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(bytes)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
 
-async function submit(type,old){
-const v={};for(const k of ['title','cat','place','date','desc','name','contact'])v[k]=$('#'+k).value.trim();
-const c=v.contact,bad=v.title.length<3?'Название: минимум 3 символа.':!v.cat?'Выберите категорию.':v.place.length<2?'Укажите место.':!v.date||v.date>$('#date').max?'Укажите дату не позже сегодняшней.':v.desc.length<10?'Приметы: минимум 10 символов.':v.name.length<2?'Укажите имя.':!(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c)||/^@\w{4,}$/.test(c)||/^\+?[\d\s()-]{7,}$/.test(c))?'Контакт: телефон, email или @ник в Telegram.':'';
-$('#err').textContent=bad;if(bad)return;
-const btn=$('#f button');btn.disabled=true;
-try{const file=$('#photo')?.files[0];let photo=old.photo||'';
-if(file)photo=(await assets.upload(await shrink(file))).id;
-const id=old.id||'p'+Date.now().toString(36),owner=old.owner||me;
-await write(owner,id,{...v,type,photo,returned:!!old.returned,hidden:!!old.hidden,created:old.created||Date.now()});
-toast(old.key?'Сохранено':'Опубликовано');app.innerHTML='';location.hash='item-'+owner+'_'+id;render()}
-catch(e){btn.disabled=false;$('#err').textContent='Не удалось сохранить. Проверьте фото, интернет и права доступа. '+(e.message||'')}}
+const store = {
+  async list() {
+    if (!FIREBASE_CONFIG) return readLocal();
+    const { fs, db } = await connect();
+    const snap = await fs.getDocs(fs.collection(db, 'items'));
+    return snap.docs.map(d => ({ ...d.data(), id: d.id }));
+  },
+  async add(item) {
+    const code = String(Math.floor(1000 + Math.random() * 9000));
+    const row = { ...item, created: Date.now(), status: 'open', codeHash: await hash(code) };
+    if (!FIREBASE_CONFIG) writeLocal([...readLocal(), { ...row, id: String(Date.now()) }]);
+    else {
+      const { fs, db } = await connect();
+      await fs.addDoc(fs.collection(db, 'items'), row);
+    }
+    return code;
+  },
+  async close(item, code) {
+    if (await hash(code.trim()) !== item.codeHash) return false;
+    if (!FIREBASE_CONFIG) writeLocal(readLocal().map(i => i.id === item.id ? { ...i, status: 'closed' } : i));
+    else {
+      const { fs, db } = await connect();
+      await fs.updateDoc(fs.doc(db, 'items', item.id), { status: 'closed' });
+    }
+    return true;
+  }
+};
 
-async function write(owner,id,val){
-const ref=db.doc('posts/'+owner),s=await ref.get(),items={...(s.exists?s.data().items:{})};
-if(val)items[id]=val;else delete items[id];
-await ref.set({items})}
+const $ = id => document.getElementById(id);
+let items = [];
+let type = 'found';
+let category = 'Все';
 
-async function act(p,patch){try{const{key,id,owner,...v}=p;await write(owner,id,patch?{...v,...patch}:null);toast('Готово');if(!patch&&route().startsWith('item-'))location.hash='list'}catch(e){toast('Не удалось изменить. Нет прав или связи.')}}
+const ICONS = {'Ноутбуки':'💻','Телефоны':'📱','Кошельки':'👛','Ключи':'🔑','Документы':'🪪','Наушники':'🎧','Одежда':'🧥','Сумки':'🎒','Другое':'📦'};
+const TEXT = {
+  found: {sub:'Нашли чужую вещь? Помогите ей вернуться домой', form:'➕ Добавить находку', list:'Найденные вещи',
+    title:'Что нашли? (чёрный зонт)', place:'Где нашли? (кабинет 204)', contact:'Где забрать? (у охраны)',
+    where:'Нашли: ', who:'Забрать: ', close:'✅ Вещь вернули хозяину', empty:'Находок пока нет'},
+  lost: {sub:'Потеряли вещь? Сначала проверьте раздел «Я нашёл»', form:'➕ Сообщить о пропаже', list:'Пропавшие вещи',
+    title:'Что потеряли? (синий кошелёк)', place:'Где видели в последний раз?', contact:'Как с вами связаться? (группа, ник)',
+    where:'Потеряли: ', who:'Связаться: ', close:'✅ Я нашёл свою вещь', empty:'Пропаж пока нет'}
+};
 
-function detail(p){
-if(!p){app.innerHTML=loaded?'<p>Объявление не найдено. <a href="#list">К списку</a></p>':'Загружаем…';return}
-const mine=p.owner===me||admin;
-if(p.hidden&&!mine){app.innerHTML='<p>Объявление скрыто администратором.</p>';return}
-app.innerHTML=`<div class="detail"><a href="#list">Все объявления</a><h2>${esc(p.title)}</h2>${tags(p)}<p>${pic(p)}</p>
-<p><b>${esc(cat(p)[0])}</b><br>Место: ${esc(p.place)}<br>Дата: ${esc(p.date)}</p><p>${esc(p.desc)}</p>
-<div class="box">${p.returned?'Вещь уже вернулась к владельцу.':`<b>${p.type==='found'?'Связаться с нашедшим':'Связаться с владельцем'}</b><br>${esc(p.name)}: ${esc(p.contact)}<br><button class="btn alt" id="copy">Скопировать контакт</button>`}</div>
-${mine?`<div class="row"><button class="btn" id="ret">${p.returned?'Снова открыть':'Вещь возвращена'}</button><button class="btn alt" id="edit">Изменить</button><button class="btn alt" id="del">Удалить</button>${admin?`<button class="btn alt" id="hide">${p.hidden?'Показать':'Скрыть'}</button>`:''}</div>`:''}</div>`;
-const on=(i,f)=>{const b=$('#'+i);if(b)b.onclick=()=>f(b)};
-on('copy',()=>navigator.clipboard.writeText(p.contact).then(()=>toast('Контакт скопирован'),()=>toast('Выделите и скопируйте вручную')));
-on('ret',()=>act(p,{returned:!p.returned}));on('hide',()=>act(p,{hidden:!p.hidden}));on('edit',()=>form(p.type,p));
-on('del',b=>{if(b.dataset.sure)act(p);else{b.dataset.sure=1;b.textContent='Точно удалить?'}})}
+function chip(name) {
+  const b = add($('chips'), 'button', name === 'Все' ? 'Все' : ICONS[name] + ' ' + name, name === category ? 'on' : '');
+  b.type = 'button';
+  b.onclick = () => { category = name; drawChips(); render(); };
+}
 
-function render(){const r=route();
-$('#nav').innerHTML=[['home','Главная'],['list','Объявления'],['lost','Потерял вещь'],['found','Нашёл вещь'],['cabinet','Мой кабинет'],...(admin?[['admin','Админ']]:[])].map(([k,t])=>`<a href="#${k}" class="${r===k?'on':''}">${t}</a>`).join('');
-if(r.startsWith('item-'))detail(find(r.slice(5)));
-else if(r==='lost'||r==='found')form(r);
-else if(r==='list'){app.innerHTML=`<h2>Объявления</h2><div class="filters"><input id="q" type="search" placeholder="Поиск: ключи, столовая…" aria-label="Поиск" value="${esc(F.q)}"><select id="type" aria-label="Тип">${opts([['','Потери и находки'],['lost','Потеряно'],['found','Найдено']],F.type)}</select><select id="cat" aria-label="Категория">${opts([['','Все категории'],...catOpts],F.cat)}</select><select id="st" aria-label="Статус">${opts([['active','Активные'],['done','Возвращённые'],['','Все']],F.st)}</select></div><div id="res"></div>`;
-for(const k of ['q','type','cat','st'])$('#'+k).oninput=e=>{F[k]=e.target.value;results()};results()}
-else if(r==='cabinet'){const m=posts.filter(p=>p.owner===me);app.innerHTML=`<h2>Мой кабинет</h2>${me?`<p>Вы вошли через аккаунт Claude. Активных объявлений: ${m.filter(p=>!p.returned).length}, возвращено: ${m.filter(p=>p.returned).length}.</p>`+grid(m,'У вас пока нет объявлений.'):'<p>Войдите в аккаунт Claude, чтобы видеть свои объявления.</p>'}`}
-else if(r==='admin'&&admin)app.innerHTML=`<h2>Панель администратора</h2><p>Всего: ${posts.length}. Откройте объявление, чтобы изменить, скрыть, удалить или отметить возврат.</p>`+grid(posts,'Объявлений нет.');
-else{const a=visible();app.innerHTML=`<h1>Потерянное в колледже находит хозяина</h1><p>Сообщите о пропаже или находке, и однокурсники помогут вещи вернуться.</p><div class="row"><a class="btn" href="#lost">Я потерял вещь</a><a class="btn alt" href="#found">Я нашёл вещь</a></div>
-<div class="stats"><div><b>${a.filter(p=>p.type==='lost'&&!p.returned).length}</b>ищут</div><div><b>${a.filter(p=>p.type==='found'&&!p.returned).length}</b>найдено</div><div><b>${a.filter(p=>p.returned).length}</b>вернулись</div></div><h2>Свежие объявления</h2>${grid(a.filter(p=>!p.returned).slice(0,6),loaded?'Пока нет объявлений.':'Загружаем…')}`}}
-addEventListener('hashchange',()=>{render();scrollTo(0,0)});
+function drawChips() {
+  $('chips').textContent = '';
+  ['Все', ...Object.keys(ICONS)].forEach(chip);
+}
 
-(async()=>{
-const use=n=>window.claude?.use(n);
-const user=await use('user');db=await use('db');assets=await use('assets');
-if(!db){app.innerHTML='<p>База объявлений недоступна. Откройте опубликованную страницу, войдя в аккаунт Claude.</p>';return}
-if(user){me=await user.id();admin=await user.canEdit()}
-render();
-db.collection('posts').onSnapshot(s=>{
-posts=s.docs.flatMap(d=>Object.entries(d.data().items||{}).map(([id,v])=>({...v,id,owner:d.id,key:d.id+'_'+id}))).sort((a,b)=>b.created-a.created);
-loaded=true;
-const r=route();if(r==='list'&&$('#res'))results();else if(!$('#f'))render()},
-()=>toast('Не удалось загрузить объявления. Обновите страницу.'))})();
-</script></body></html>
+function show(next) {
+  type = next;
+  category = 'Все';
+  const t = TEXT[type];
+  document.body.className = type;
+  $('tabFound').className = type === 'found' ? 'on' : '';
+  $('tabLost').className = type === 'lost' ? 'on' : '';
+  $('sub').textContent = t.sub;
+  $('formTitle').textContent = t.form;
+  $('listTitle').textContent = t.list;
+  ['title', 'place', 'contact'].forEach(f => $(f).placeholder = t[f]);
+  $('form').reset();
+  $('formBox').open = false;
+  $('search').value = '';
+  $('msg').textContent = '';
+  drawChips();
+  render();
+}
+
+function fail(e) {
+  $('send').disabled = false;
+  $('state').textContent = '';
+  $('msg').textContent = 'Ошибка: ' + e.message;
+}
+
+function load() {
+  store.list().then(data => {
+    items = data.sort((a, b) => b.created - a.created);
+    loaded = true;
+    stats();
+    render();
+  }).catch(fail);
+}
+
+function add(parent, tag, text, cls) {
+  const el = document.createElement(tag);
+  if (text) el.textContent = text;
+  if (cls) el.className = cls;
+  parent.appendChild(el);
+  return el;
+}
+
+let loaded = false;
+
+function render() {
+  const t = TEXT[type];
+  const q = $('search').value.toLowerCase();
+  const found = items.filter(i => i.type === type && i.status === 'open'
+    && (category === 'Все' || i.category === category)
+    && (i.title + ' ' + i.place).toLowerCase().includes(q));
+  $('state').textContent = !loaded ? 'Загрузка...' : found.length ? '' : t.empty;
+  $('list').textContent = '';
+  found.forEach(i => {
+    const card = add($('list'), 'div', '', 'box item');
+    if (String(i.photo).startsWith('data:image/')) { const img = add(card, 'img'); img.src = i.photo; img.alt = i.title; }
+    else add(card, 'div', ICONS[i.category] || '📦', 'ph');
+    const body = add(card, 'div', '', 'body');
+    add(body, 'span', i.category, 'badge');
+    add(body, 'h3', i.title);
+    add(body, 'div', '📍 ' + t.where + i.place);
+    add(body, 'div', '🤝 ' + t.who + i.contact);
+    add(body, 'div', new Date(i.created).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }), 'muted');
+    // Возможные совпадения: открытые объявления той же категории из другого раздела
+    const matches = items.filter(o => o.status === 'open' && o.type !== i.type && o.category === i.category);
+    if (matches.length) {
+      const box = add(body, 'details', '', 'match');
+      add(box, 'summary', '✨ Возможные совпадения: ' + matches.length);
+      matches.forEach(m => add(box, 'div', m.title + ' · ' + m.place + ' · ' + m.contact));
+    }
+    const btn = add(body, 'button', t.close, 'second');
+    btn.onclick = () => closeItem(i);
+  });
+}
+
+function closeItem(item) {
+  const code = prompt('Введите 4-значный код объявления:');
+  if (!code) return;
+  store.close(item, code).then(ok => {
+    $('msg').textContent = ok ? '🎉 Готово, объявление закрыто.' : 'Неверный код.';
+    window.scrollTo(0, 0);
+    load();
+  }).catch(fail);
+}
+
+function stats() {
+  $('nFound').textContent = items.filter(i => i.type === 'found' && i.status === 'open').length;
+  $('nLost').textContent = items.filter(i => i.type === 'lost' && i.status === 'open').length;
+  $('nBack').textContent = items.filter(i => i.status === 'closed').length;
+}
+
+// Сжимаем фото, чтобы оно поместилось в ячейку таблицы
+function compress(file) {
+  return new Promise((resolve, reject) => {
+    if (!file) return resolve('');
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onerror = () => reject(new Error('Не удалось открыть фото'));
+    img.onload = () => {
+      let size = 640, quality = 0.7, out;
+      do {
+        const k = Math.min(1, size / Math.max(img.width, img.height));
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.width * k);
+        c.height = Math.round(img.height * k);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        out = c.toDataURL('image/jpeg', quality);
+        size = Math.round(size * 0.85);
+      } while (out.length > 48000);
+      URL.revokeObjectURL(url);
+      resolve(out);
+    };
+    img.src = url;
+  });
+}
+
+$('form').onsubmit = async e => {
+  e.preventDefault();
+  $('send').disabled = true;
+  $('msg').textContent = 'Публикуем...';
+  try {
+    const item = {
+      title: $('title').value,
+      place: $('place').value,
+      contact: $('contact').value,
+      type: type,
+      category: $('category').value,
+      photo: await compress($('photo').files[0])
+    };
+    const code = await store.add(item);
+    $('msg').textContent = 'Опубликовано! Ваш код: ' + code + '. Запишите его: он нужен, чтобы закрыть объявление.';
+    $('form').reset();
+    $('formBox').open = false;
+    $('send').disabled = false;
+    load();
+  } catch (err) { fail(err); }
+};
+
+$('search').oninput = render;
+$('tabFound').onclick = () => show('found');
+$('local').hidden = !!FIREBASE_CONFIG;
+$('tabLost').onclick = () => show('lost');
+add($('category'), 'option', 'Выберите категорию').value = '';
+Object.keys(ICONS).forEach(c => add($('category'), 'option', ICONS[c] + ' ' + c).value = c);
+show('found');
+if (window.QRCode) new QRCode($('qr'), { text: location.href, width: 200, height: 200 });
+else $('qrBox').style.display = 'none';
+load();
+</script>
+</body>
+</html>
