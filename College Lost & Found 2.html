@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><title>College Lost &amp; Found</title>
+<meta name="claude:search" content="Бюро находок колледжа (lost and found): студенты публикуют объявления о потерянных и найденных вещах с фото, ищут по категориям и связываются друг с другом. Белый интерфейс с тёмно-синими акцентами и карточками в виде бирок.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#0d2150;--blue:#2563d9;--sky:#e6f1ff;--line:#d5e2f5;--bg:#fff;--mute:#55678c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Golos Text',system-ui,sans-serif}
+header,main{max-width:1040px;margin:auto;padding:14px 16px}
+header b{font-size:20px;font-weight:800}
+nav{display:flex;gap:6px;overflow-x:auto;padding:10px 0 2px}
+nav a{white-space:nowrap;padding:7px 12px;border-radius:8px;text-decoration:none;color:var(--ink)}
+nav a.on{background:var(--ink);color:#fff}
+h1{font-size:clamp(30px,7vw,52px);line-height:1.08;font-weight:800;margin:20px 0 12px;max-width:17ch}
+h2{margin:12px 0}p{max-width:65ch}
+.btn{display:inline-block;border:1px solid var(--blue);background:var(--blue);color:#fff;border-radius:8px;padding:10px 16px;font:600 15px inherit;font-family:inherit;text-decoration:none;cursor:pointer}
+.alt{background:#fff;color:var(--blue)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);background:var(--ink);color:#fff;border-radius:14px;margin:24px 0;padding:16px;text-align:center}
+.stats b{display:block;font-size:30px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin-top:16px}
+.card{position:relative;display:block;text-decoration:none;color:inherit;border:1.5px solid var(--line);border-radius:28px 12px 12px 12px;overflow:hidden}
+.card:hover{border-color:var(--blue)}
+.card::before{content:"";position:absolute;top:12px;left:12px;width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--ink);z-index:1}
+.pic{height:150px;background:var(--sky);display:flex;align-items:center;justify-content:center;font-size:56px}
+.pic img{width:100%;height:100%;object-fit:cover}
+.card div.t{padding:12px}.card h3{margin:6px 0;font-size:17px}
+small{color:var(--mute)}
+.tag{display:inline-block;border-radius:6px;padding:1px 8px;font-size:13px;font-weight:600;background:var(--sky);color:var(--blue)}
+.tag.lost{background:var(--ink);color:#fff}.tag.done{background:#dcf5e6;color:#12683a}
+input,select,textarea{width:100%;padding:11px;border:1.5px solid var(--line);border-radius:8px;font:inherit;color:var(--ink);background:#fff}
+label{display:block;font-weight:600;margin-top:12px}
+form{max-width:560px}.err{color:#b3261e;font-weight:600}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.detail img{max-width:100%;max-height:420px;border-radius:12px}
+.box{background:var(--sky);border-radius:12px;padding:14px;margin:14px 0;overflow-wrap:anywhere}
+#msg{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:420px;margin:auto;background:var(--ink);color:#fff;border-radius:10px;padding:12px;display:none;z-index:5}
+:focus-visible{outline:3px solid #7db4ff}
+</style></head><body>
+<header><b>College Lost &amp; Found</b><nav id="nav"></nav></header>
+<main id="app">Загружаем объявления…</main><div id="msg" role="status"></div>
+<script>
+const CATS={docs:['Документы','🪪'],phone:['Телефоны','📱'],clothes:['Одежда','🧥'],keys:['Ключи','🔑'],bags:['Сумки','🎒'],other:['Другое','📦']};
+const $=s=>document.querySelector(s),app=$('#app');
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let db,assets,me=null,admin=false,posts=[],loaded=false,F={q:'',type:'',cat:'',st:'active'};
+let timer;function toast(t){const m=$('#msg');m.textContent=t;m.style.display='block';clearTimeout(timer);timer=setTimeout(()=>m.style.display='none',5000)}
+const route=()=>location.hash.slice(1)||'home';
+const find=k=>posts.find(p=>p.key===k);
+const cat=p=>CATS[p.cat]||CATS.other;
+const pic=p=>/^[\w-]+$/.test(p.photo||'')?`<img src="/_blob/${p.photo}" alt="${esc(p.title)}">`:'';
+const tags=p=>`<span class="tag ${p.type==='lost'?'lost':''}">${p.type==='lost'?'Потеряно':'Найдено'}</span> ${p.returned?'<span class="tag done">Возвращено</span>':''} ${p.hidden?'<span class="tag">Скрыто</span>':''}`;
+const card=p=>`<a class="card" href="#item-${esc(p.key)}"><div class="pic">${pic(p)||cat(p)[1]}</div><div class="t">${tags(p)}<h3>${esc(p.title)}</h3><small>${esc(cat(p)[0])}<br>${esc(p.place)}, ${esc(p.date)}</small></div></a>`;
+const grid=(a,empty)=>a.length?`<div class="grid">${a.map(card).join('')}</div>`:`<p>${empty}</p>`;
+const visible=()=>posts.filter(p=>!p.hidden);
+
+function results(){const q=F.q.trim().toLowerCase();
+$('#res').innerHTML=grid(visible().filter(p=>(!F.type||p.type===F.type)&&(!F.cat||p.cat===F.cat)&&(!F.st||(F.st==='done')===!!p.returned)&&(p.title+' '+p.desc+' '+p.place).toLowerCase().includes(q)),'Ничего не найдено. Измените фильтры или опубликуйте своё объявление.')}
+const opts=(o,v)=>o.map(([k,t])=>`<option value="${k}" ${k===v?'selected':''}>${t}</option>`).join('');
+const catOpts=Object.entries(CATS).map(([k,v])=>[k,v[0]]);
+
+function form(type,p){
+if(!me){app.innerHTML='<h2>Нужен вход</h2><p>Чтобы публиковать объявления, войдите в аккаунт Claude и откройте эту страницу снова.</p>';return}
+p=p||{};const today=new Date().toLocaleDateString('sv');
+app.innerHTML=`<h2>${p.key?'Изменить объявление':type==='lost'?'Я потерял вещь':'Я нашёл вещь'}</h2><form id="f" novalidate>
+<label for="title">Что за вещь</label><input id="title" maxlength="80" value="${esc(p.title)}">
+<label for="cat">Категория</label><select id="cat"><option value="">Выберите</option>${opts(catOpts,p.cat)}</select>
+<label for="place">${type==='lost'?'Где потеряли':'Где нашли'}</label><input id="place" maxlength="100" value="${esc(p.place)}">
+<label for="date">Когда</label><input id="date" type="date" max="${today}" value="${esc(p.date||today)}">
+<label for="desc">Приметы</label><textarea id="desc" rows="4" maxlength="600">${esc(p.desc)}</textarea>
+${type==='found'?'<small>Не указывайте все приметы и номера документов: по скрытой детали вы проверите владельца.</small>':''}
+<label for="name">Ваше имя</label><input id="name" maxlength="50" value="${esc(p.name)}">
+<label for="contact">Телефон, email или Telegram</label><input id="contact" maxlength="80" value="${esc(p.contact)}">
+<small>Контакт увидят все, кому открыт сайт.</small>
+${assets?'<label for="photo">Фото (необязательно)</label><input id="photo" type="file" accept="image/*">':'<p><small>Загрузка фото для вашего уровня доступа недоступна.</small></p>'}
+<p class="err" id="err" role="alert"></p><button class="btn">${p.key?'Сохранить':'Опубликовать'}</button></form>`;
+$('#f').onsubmit=e=>{e.preventDefault();submit(type,p)}}
+
+async function shrink(file){const img=await createImageBitmap(file),k=Math.min(1,1000/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',.8))}
+
+async function submit(type,old){
+const v={};for(const k of ['title','cat','place','date','desc','name','contact'])v[k]=$('#'+k).value.trim();
+const c=v.contact,bad=v.title.length<3?'Название: минимум 3 символа.':!v.cat?'Выберите категорию.':v.place.length<2?'Укажите место.':!v.date||v.date>$('#date').max?'Укажите дату не позже сегодняшней.':v.desc.length<10?'Приметы: минимум 10 символов.':v.name.length<2?'Укажите имя.':!(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c)||/^@\w{4,}$/.test(c)||/^\+?[\d\s()-]{7,}$/.test(c))?'Контакт: телефон, email или @ник в Telegram.':'';
+$('#err').textContent=bad;if(bad)return;
+const btn=$('#f button');btn.disabled=true;
+try{const file=$('#photo')?.files[0];let photo=old.photo||'';
+if(file)photo=(await assets.upload(await shrink(file))).id;
+const id=old.id||'p'+Date.now().toString(36),owner=old.owner||me;
+await write(owner,id,{...v,type,photo,returned:!!old.returned,hidden:!!old.hidden,created:old.created||Date.now()});
+toast(old.key?'Сохранено':'Опубликовано');app.innerHTML='';location.hash='item-'+owner+'_'+id;render()}
+catch(e){btn.disabled=false;$('#err').textContent='Не удалось сохранить. Проверьте фото, интернет и права доступа. '+(e.message||'')}}
+
+async function write(owner,id,val){
+const ref=db.doc('posts/'+owner),s=await ref.get(),items={...(s.exists?s.data().items:{})};
+if(val)items[id]=val;else delete items[id];
+await ref.set({items})}
+
+async function act(p,patch){try{const{key,id,owner,...v}=p;await write(owner,id,patch?{...v,...patch}:null);toast('Готово');if(!patch&&route().startsWith('item-'))location.hash='list'}catch(e){toast('Не удалось изменить. Нет прав или связи.')}}
+
+function detail(p){
+if(!p){app.innerHTML=loaded?'<p>Объявление не найдено. <a href="#list">К списку</a></p>':'Загружаем…';return}
+const mine=p.owner===me||admin;
+if(p.hidden&&!mine){app.innerHTML='<p>Объявление скрыто администратором.</p>';return}
+app.innerHTML=`<div class="detail"><a href="#list">Все объявления</a><h2>${esc(p.title)}</h2>${tags(p)}<p>${pic(p)}</p>
+<p><b>${esc(cat(p)[0])}</b><br>Место: ${esc(p.place)}<br>Дата: ${esc(p.date)}</p><p>${esc(p.desc)}</p>
+<div class="box">${p.returned?'Вещь уже вернулась к владельцу.':`<b>${p.type==='found'?'Связаться с нашедшим':'Связаться с владельцем'}</b><br>${esc(p.name)}: ${esc(p.contact)}<br><button class="btn alt" id="copy">Скопировать контакт</button>`}</div>
+${mine?`<div class="row"><button class="btn" id="ret">${p.returned?'Снова открыть':'Вещь возвращена'}</button><button class="btn alt" id="edit">Изменить</button><button class="btn alt" id="del">Удалить</button>${admin?`<button class="btn alt" id="hide">${p.hidden?'Показать':'Скрыть'}</button>`:''}</div>`:''}</div>`;
+const on=(i,f)=>{const b=$('#'+i);if(b)b.onclick=()=>f(b)};
+on('copy',()=>navigator.clipboard.writeText(p.contact).then(()=>toast('Контакт скопирован'),()=>toast('Выделите и скопируйте вручную')));
+on('ret',()=>act(p,{returned:!p.returned}));on('hide',()=>act(p,{hidden:!p.hidden}));on('edit',()=>form(p.type,p));
+on('del',b=>{if(b.dataset.sure)act(p);else{b.dataset.sure=1;b.textContent='Точно удалить?'}})}
+
+function render(){const r=route();
+$('#nav').innerHTML=[['home','Главная'],['list','Объявления'],['lost','Потерял вещь'],['found','Нашёл вещь'],['cabinet','Мой кабинет'],...(admin?[['admin','Админ']]:[])].map(([k,t])=>`<a href="#${k}" class="${r===k?'on':''}">${t}</a>`).join('');
+if(r.startsWith('item-'))detail(find(r.slice(5)));
+else if(r==='lost'||r==='found')form(r);
+else if(r==='list'){app.innerHTML=`<h2>Объявления</h2><div class="filters"><input id="q" type="search" placeholder="Поиск: ключи, столовая…" aria-label="Поиск" value="${esc(F.q)}"><select id="type" aria-label="Тип">${opts([['','Потери и находки'],['lost','Потеряно'],['found','Найдено']],F.type)}</select><select id="cat" aria-label="Категория">${opts([['','Все категории'],...catOpts],F.cat)}</select><select id="st" aria-label="Статус">${opts([['active','Активные'],['done','Возвращённые'],['','Все']],F.st)}</select></div><div id="res"></div>`;
+for(const k of ['q','type','cat','st'])$('#'+k).oninput=e=>{F[k]=e.target.value;results()};results()}
+else if(r==='cabinet'){const m=posts.filter(p=>p.owner===me);app.innerHTML=`<h2>Мой кабинет</h2>${me?`<p>Вы вошли через аккаунт Claude. Активных объявлений: ${m.filter(p=>!p.returned).length}, возвращено: ${m.filter(p=>p.returned).length}.</p>`+grid(m,'У вас пока нет объявлений.'):'<p>Войдите в аккаунт Claude, чтобы видеть свои объявления.</p>'}`}
+else if(r==='admin'&&admin)app.innerHTML=`<h2>Панель администратора</h2><p>Всего: ${posts.length}. Откройте объявление, чтобы изменить, скрыть, удалить или отметить возврат.</p>`+grid(posts,'Объявлений нет.');
+else{const a=visible();app.innerHTML=`<h1>Потерянное в колледже находит хозяина</h1><p>Сообщите о пропаже или находке, и однокурсники помогут вещи вернуться.</p><div class="row"><a class="btn" href="#lost">Я потерял вещь</a><a class="btn alt" href="#found">Я нашёл вещь</a></div>
+<div class="stats"><div><b>${a.filter(p=>p.type==='lost'&&!p.returned).length}</b>ищут</div><div><b>${a.filter(p=>p.type==='found'&&!p.returned).length}</b>найдено</div><div><b>${a.filter(p=>p.returned).length}</b>вернулись</div></div><h2>Свежие объявления</h2>${grid(a.filter(p=>!p.returned).slice(0,6),loaded?'Пока нет объявлений.':'Загружаем…')}`}}
+addEventListener('hashchange',()=>{render();scrollTo(0,0)});
+
+(async()=>{
+const use=n=>window.claude?.use(n);
+const user=await use('user');db=await use('db');assets=await use('assets');
+if(!db){app.innerHTML='<p>База объявлений недоступна. Откройте опубликованную страницу, войдя в аккаунт Claude.</p>';return}
+if(user){me=await user.id();admin=await user.canEdit()}
+render();
+db.collection('posts').onSnapshot(s=>{
+posts=s.docs.flatMap(d=>Object.entries(d.data().items||{}).map(([id,v])=>({...v,id,owner:d.id,key:d.id+'_'+id}))).sort((a,b)=>b.created-a.created);
+loaded=true;
+const r=route();if(r==='list'&&$('#res'))results();else if(!$('#f'))render()},
+()=>toast('Не удалось загрузить объявления. Обновите страницу.'))})();
+</script></body></html>
